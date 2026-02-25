@@ -1,15 +1,27 @@
 /**
  * Extract comprehensive power management data from bugreports for manual analysis report.
- * Following the methodology in doc/power-management-methodology.md
  *
  * This script lives in ~/.claude/skills/power-analysis/ and can be run from any directory.
- * It requires the logcat-ai parser to be built first:
- *   cd /Users/chenzeming/dev/logcat-ai && npm run build -w packages/parser
+ * Set LOGCAT_AI_ROOT env var to point to the logcat-ai project root.
+ *
+ * Usage:
+ *   LOGCAT_AI_ROOT=~/dev/logcat-ai node ~/.claude/skills/power-analysis/analyze-power.mjs <bugreport.zip>
  */
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { homedir } from 'node:os';
 
-const LOGCAT_AI_ROOT = '/Users/chenzeming/dev/logcat-ai';
+function resolveRoot() {
+  if (process.env.LOGCAT_AI_ROOT) {
+    return process.env.LOGCAT_AI_ROOT.replace(/^~/, homedir());
+  }
+  console.error('Error: LOGCAT_AI_ROOT environment variable is not set.');
+  console.error('Set it to the logcat-ai project root, e.g.:');
+  console.error('  export LOGCAT_AI_ROOT=~/dev/logcat-ai');
+  process.exit(1);
+}
+
+const LOGCAT_AI_ROOT = resolveRoot();
 const require = createRequire(resolve(LOGCAT_AI_ROOT, 'package.json'));
 const parser = require('./packages/parser/dist/index.js');
 
