@@ -18,14 +18,14 @@ When the user provides one or more bugreport ZIP files:
 
 ## Phase 1: Data Extraction
 
-Run the extraction script from the project root. It must be built first:
+Run the extraction script from the skill directory. The parser must be built first (one-time setup):
 
 ```bash
-# Ensure parser is built
-npm run build -w packages/parser
+# One-time: ensure parser is built
+cd /Users/chenzeming/dev/logcat-ai && npm run build -w packages/parser
 
-# Extract power data from bugreport(s)
-node analyze-power.mjs <bugreport1.zip> [bugreport2.zip] ...
+# Extract power data from bugreport(s) — works from any directory
+node ~/.claude/skills/power-analysis/analyze-power.mjs <bugreport1.zip> [bugreport2.zip] ...
 ```
 
 The script outputs 16 sections of structured data per bugreport:
