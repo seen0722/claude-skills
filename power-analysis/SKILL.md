@@ -39,7 +39,7 @@ The script outputs 16 sections of structured data per bugreport:
 6. Doze Settings vs AOSP defaults
 7. Kernel Wake Locks (top 10 by total time)
 8. Alarm Wakeup Stats (top apps)
-9. Suspend Statistics (attempts, aborts, success rate)
+9. Suspend Statistics (attempts, aborts, success rate, data source, last failed device)
 10. Insights Summary
 11. ANR Analysis
 12. Kernel Events
@@ -87,8 +87,10 @@ Follow this exact structure. Read `references/report-sections.md` for detailed g
 ### Analysis Guidelines
 
 - **Deep Doze discharge rate** is the single most important metric. Ideal: < 20 mAh/h. Calculate: `discharge_mAh / duration_hours`
-- **timerfd** is the most common suspend abort source across Trimble T70 devices (72-94%)
-- **user vs userdebug build**: user build has almost no kernel suspend entry/exit logs — note this limitation prominently
+- **timerfd** is the most common suspend abort source across Trimble T70 devices (72-99%)
+- **Suspend stats data source**: `suspendStats.source` field indicates data origin — `merged` (section counters + kernel log details), `suspend_stats_section` (section only), or `kernel_log` (kernel log only). Section counters come from `/sys/power/suspend_stats` via `dumpsys suspend_control_internal`, available in both user and userdebug builds, not affected by log buffer overflow
+- **Abort observations ≠ abort events**: Kernel log abort source counts (e.g., timerfd 274) are log observations, NOT abort event counts (e.g., 46 from suspend_stats `fail`). One abort event may produce multiple log entries. Always state actual abort count first, then present observations separately with clear labeling
+- **user vs userdebug build**: user build has almost no kernel suspend entry/exit logs, but suspend_stats section counters are still available — note this when `source` is `merged` or `suspend_stats_section`
 - **Computed vs actual drain gap**: Compare `Computed drain` (power model) vs `actual drain` (coulomb counter) from the `Capacity:` line — do NOT use `Discharge:` from Stats section (it equals Computed drain on many devices). If overestimate > 50%, note power profile calibration issue
 - **WiFi in Deep Doze**: If WiFi kernel active > 10% during Deep Doze, flag as anomaly — apps may bypass Doze network restrictions
 - **Normalize rates for comparison**: Always convert counts to per-hour rates when comparing across different statistics periods

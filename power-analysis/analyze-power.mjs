@@ -205,21 +205,26 @@ for (const zipPath of zipPaths) {
   console.log('\n## 9. Suspend Statistics');
   const ss = powerStatus.suspendStats;
   if (ss) {
+    if (ss.source) console.log(`[Data Source: ${ss.source}]`);
     console.log(`Total Suspend Attempts: ${ss.totalSuspendAttempts}`);
+    if (ss.suspendSuccessCount != null) console.log(`Suspend Success Count: ${ss.suspendSuccessCount}`);
     console.log(`Suspend Abort Count: ${ss.suspendAbortCount}`);
     console.log(`Task Freeze Abort Count: ${ss.taskFreezeAbortCount}`);
     console.log(`Device Suspend Failure: ${ss.deviceSuspendFailureCount}`);
-    console.log(`Suspend Success Rate: ${(ss.suspendSuccessRate * 100).toFixed(1)}%`);
+    console.log(`Suspend Success Rate: ${ss.suspendSuccessRate.toFixed(1)}%`);
+    if (ss.lastFailedDev) {
+      console.log(`Last Failed Device: ${ss.lastFailedDev} (step: ${ss.lastFailedStep ?? 'unknown'}, errno: ${ss.lastFailedErrno ?? 'unknown'})`);
+    }
     if (ss.topAbortSources.length > 0) {
       console.log('Top Abort Sources:');
       for (const s of ss.topAbortSources) {
-        console.log(`  ${s.source}: ${s.count}`);
+        console.log(`  ${s.name}: ${s.count}`);
       }
     }
     if (ss.topWakeupSources.length > 0) {
       console.log('Top Wakeup Sources:');
       for (const s of ss.topWakeupSources) {
-        console.log(`  ${s.source}: ${s.count}`);
+        console.log(`  ${s.name}: ${s.count}`);
       }
     }
   } else {

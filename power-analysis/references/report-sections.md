@@ -58,22 +58,41 @@ Add cellular RAT breakdown (LTE/OOS percentages) and signal strength distributio
 
 Source: `analyze-power.mjs` Section 9 (Suspend Statistics) + Section 15 (Raw Kernel Suspend Data)
 
-**Important**: Note if `user` build — kernel suspend logs will be limited.
+**Data source priority**: Check `suspendStats.source` field:
+- `suspend_stats_section`: Counters from `dumpsys suspend_control_internal` (`/sys/power/suspend_stats`). Available in both user and userdebug builds. Cumulative, not affected by log buffer overflow.
+- `kernel_log`: Parsed from kernel log entries. May be incomplete on user build or long-running devices due to log buffer overflow.
+- `merged`: Section counters (authoritative totals) + kernel log abort/wakeup source details.
+
+**Important**: If `source` is `kernel_log` and `totalSuspendAttempts` is 0, it likely indicates log buffer overflow, NOT that no suspend occurred.
 
 ### 4.1 Suspend Cycle Statistics
 | Event | Count | Description |
 Suspend entry, Pending abort, Task freeze abort, Device fail
 
 ### 4.2 Suspend Abort Source Breakdown
-| Wakeup Source | Observations | Percentage | Description |
-Sort by count descending. Calculate percentage using total source observations as denominator (not abort event count).
 
-**Note**: Counts reflect kernel log observations per source. A single abort event may produce multiple log entries (e.g., `Abort: Pending Wakeup Sources: [timerfd]` appears for each pending source). Add a callout explaining this distinction.
+**CRITICAL — Observations ≠ Abort Events**:
+- **Abort count** (e.g., 46) comes from `/sys/power/suspend_stats` `fail` counter = actual abort events
+- **Source observations** (e.g., timerfd 274) come from kernel log pattern matching = log entry count
+
+One abort event may produce multiple log entries (kernel checks pending wakeup sources multiple times per attempt). Observations can be **much larger** than abort count (e.g., 274 observations for 46 aborts). Always state the actual abort count first, then present observations separately.
+
+Format:
+```
+**Actual abort events: N** (from suspend_stats)
+
+| Wakeup Source | Log Observations | % of Observations | Description |
+```
+
+Sort by count descending. Calculate percentage using total source observations as denominator (not abort event count). Always add a callout explaining the observation vs event distinction to prevent reader confusion.
 
 ### 4.3 Last Active Wakeup Source (if userdebug)
 | Source | Count | Percentage | Description |
 
-### 4.4 Device Suspend Failure (if any)
+### 4.4 Last Failed Device (from suspend_stats section)
+Shows `last_failed_dev`, `last_failed_step`, `last_failed_errno` if available. Identifies the specific device driver and suspend phase that failed most recently.
+
+### 4.5 Device Suspend Failure (if any)
 Note the failing device and error code.
 
 ## Section 5: Kernel Wake Lock Analysis
